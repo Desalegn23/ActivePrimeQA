@@ -1,0 +1,26 @@
+stages:
+  - test
+
+e2e:
+  stage: test
+  image: python:3.12-slim
+  variables:
+    PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+    PLAYWRIGHT_BROWSERS_PATH: "$CI_PROJECT_DIR/.cache/ms-playwright"
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - .cache/
+  before_script:
+    - pip install -r requirements.txt
+    - python -m playwright install --with-deps chromium
+  script:
+    # The suite starts its own static server for ./app, so no extra service is needed.
+    - pytest --junitxml=report.xml
+  artifacts:
+    when: always
+    expire_in: 1 week
+    reports:
+      junit: report.xml
+    paths:
+      - test-results/
